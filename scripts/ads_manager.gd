@@ -1,46 +1,21 @@
 extends Node
 ## AdsManager — capa de monetización de Cosecha Rush.
 ##
-## ESTADO ACTUAL: anuncios SIMULADOS (placeholder). No hay SDK real,
-## no se muestra publicidad de verdad y no se genera ningún ingreso.
-## La simulación reproduce el flujo real (intersticial entre partidas
-## con frecuencia limitada y recompensado opcional) para poder probar
-## el diseño antes de conectar AdMob.
+## Dos modos tras la misma interfaz (señales de abajo):
+##  - Android con el plugin AdMob de Poing Studios instalado: anuncios
+##    reales vía scripts/admob_bridge.gd (consentimiento UMP antes de
+##    cargar; IDs en scripts/ads_config.gd, de prueba por defecto).
+##  - Web, editor o Android sin plugin: anuncios SIMULADOS, como hasta
+##    ahora. Sin SDK no hay publicidad de verdad ni ingresos.
 ##
-## TODO(AdMob) — pasos exactos para conectar publicidad real:
-##  1. Crear cuenta en https://admob.google.com y dar de alta la app
-##     (Android, package es.bernatcloud.cosecharush).
-##  2. Crear dos bloques de anuncios: uno "Intersticial" y uno
-##     "Recompensado". Copiar sus IDs (formato ca-app-pub-XXXX/YYYY).
-##  3. Instalar el plugin de AdMob para Godot 4 (p. ej. el plugin
-##     oficial de la comunidad "Godot AdMob Plugin" de Poing Studios,
-##     vía AssetLib o GitHub) y seguir su guía de instalación Android.
-##  4. Sustituir los IDs de PRUEBA de abajo por los reales SOLO en la
-##     build de producción. Durante el desarrollo usa siempre los IDs
-##     de prueba de Google: pulsar anuncios reales de tu propia app
-##     puede provocar la suspensión de la cuenta AdMob.
-##  5. Reemplazar el cuerpo de show_interstitial() y show_rewarded()
-##     por las llamadas del plugin, manteniendo las señales de abajo.
-##  6. Añadir el consentimiento GDPR (UMP de Google) antes de pedir
-##     el primer anuncio: obligatorio para usuarios del EEE.
-##
-## IDs de PRUEBA oficiales de Google (documentación AdMob):
-##  - App ID de prueba (Android): ca-app-pub-3940256099942544~3347511713
-##  - Intersticial de prueba:     ca-app-pub-3940256099942544/1033173712
-##  - Recompensado de prueba:     ca-app-pub-3940256099942544/5224354917
+## Instalación del plugin y paso a IDs reales: docs/admob-instalacion.md.
 ## Nunca inventes IDs reales: salen de tu consola de AdMob.
 
 signal interstitial_closed
 signal rewarded_earned
 signal rewarded_closed(earned: bool)
 
-const TEST_APP_ID := "ca-app-pub-3940256099942544~3347511713"
-const TEST_INTERSTITIAL_ID := "ca-app-pub-3940256099942544/1033173712"
-const TEST_REWARDED_ID := "ca-app-pub-3940256099942544/5224354917"
-
-# TODO(AdMob): pegar aquí los IDs reales cuando existan.
-const PROD_INTERSTITIAL_ID := ""
-const PROD_REWARDED_ID := ""
+const AdmobBridge := preload("admob_bridge.gd")
 
 const INTERSTITIAL_EVERY_N_GAMES := 3
 const INTERSTITIAL_MIN_SECONDS := 90.0
@@ -49,6 +24,22 @@ var ads_removed: bool = false  # Lo activa la compra "Quitar anuncios" (placehol
 var _games_since_interstitial: int = 0
 var _last_interstitial_msec: int = -1000000
 var _overlay: CanvasLayer = null
+var _bridge: Node = null  # AdmobBridge; inerte fuera de Android con plugin.
+
+
+func _ready() -> void:
+	_bridge = AdmobBridge.new()
+	add_child(_bridge)
+	_bridge.interstitial_closed.connect(func() -> void: interstitial_closed.emit())
+	_bridge.rewarded_closed.connect(func(earned: bool) -> void:
+		if earned:
+			rewarded_earned.emit()
+		rewarded_closed.emit(earned))
+	_bridge.start()
+
+
+func _using_real_ads() -> bool:
+	return _bridge != null and _bridge.is_real_mode()
 
 
 func notify_game_finished() -> void:
@@ -64,20 +55,28 @@ func should_show_interstitial() -> bool:
 	return elapsed >= INTERSTITIAL_MIN_SECONDS
 
 
-## Muestra el intersticial simulado. Al cerrar emite interstitial_closed.
-## Si no toca mostrarlo, emite la señal inmediatamente.
+## Muestra el intersticial (real en Android con plugin; simulado en el
+## resto). Al cerrar emite interstitial_closed. Si no toca mostrarlo o
+## el anuncio real no está listo, emite la señal inmediatamente.
 func show_interstitial() -> void:
 	if not should_show_interstitial():
 		interstitial_closed.emit()
 		return
 	_games_since_interstitial = 0
 	_last_interstitial_msec = Time.get_ticks_msec()
+	if _using_real_ads():
+		if not _bridge.show_interstitial():
+			interstitial_closed.emit()
+		return
 	_show_simulated_ad("ANUNCIO SIMULADO\n(intersticial)", 3, false)
 
 
-## Muestra el recompensado simulado. Solo concede la recompensa si el
-## jugador espera a que termine; puede cerrarlo antes sin premio.
+## Muestra el recompensado (real en Android con plugin; simulado en el
+## resto). Solo concede la recompensa si el jugador lo completa.
 func show_rewarded() -> void:
+	if _using_real_ads():
+		_bridge.show_rewarded()
+		return
 	_show_simulated_ad("ANUNCIO SIMULADO\n(recompensado)", 5, true)
 
 

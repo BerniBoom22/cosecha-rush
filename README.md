@@ -1,25 +1,45 @@
-# 🍑 Cosecha Rush
+# Cosecha Rush — Fruit Catch Game
 
-Arcade casual vertical para móvil (y web): atrapa melocotones del Bajo Aragón
-que caen de los árboles, esquiva los podridos y las avispas, y aguanta rondas
-de 60 segundos cada vez más rápidas.
+Arcade casual vertical para móvil (y web): atrapa fruta que cae, esquiva
+podridos y avispas, encadena combos y desbloquea frutas nuevas. Juego
+genérico e internacional (ES/EN), sin lugares concretos.
 
-Hecho con **Godot 4.8**, todo procedural: gráficos dibujados por código,
-audio generado por código, sin assets de terceros y sin datos personales.
-Versión 1.0.0 · Package Android: `es.bernatcloud.cosecharush`
+Hecho con **Godot 4.8**, todo procedural: gráficos dibujados por código
+(volumen, sombras, parallax, partículas con pooling), audio generado por
+código, sin assets de terceros y sin datos personales. Versión 1.1.0.
+Nota: el package id de Android en `export_presets.cfg` se mantiene tal
+cual por compatibilidad con la build en curso; no cambiarlo sin migrar.
 
 ## Cómo jugar
 
 - **Arrastra el dedo** (o el ratón) para mover la caja. En PC también valen
   las flechas ←/→ o A/D, y P/Esc para pausar.
-- 🍑 Melocotón: +10 puntos. Las rachas suben el multiplicador (x2 a x5).
-- ⭐ Melocotón dorado: +50 puntos y +2 segundos.
-- 🤢 Podrido y 🐝 avispa: te quitan una vida (tienes 3) y rompen el combo.
-- Dejar caer un melocotón rompe el combo, pero no quita vida.
-- Al terminar ganas monedas para desbloquear cajas (skins) en la tienda.
-- Misiones diarias con recompensa en monedas. Récord y progreso guardados
-  en el dispositivo.
-- Español por defecto; botón ES/EN en el menú. Sonido con mute 🔊/🔇.
+- **Frutas elegibles** (selector en el menú, se desbloquean con monedas y
+  la elección se guarda):
+  - 🍑 Melocotón — gratis, equilibrada (+10).
+  - 🍎 Manzana — 🪙200, caja un 28 % más ancha (+10).
+  - 🍐 Pera — 🪙350, cae un 16 % más despacio (+12).
+  - 🍒 Cerezas — 🪙600, doble valor (+20) y caen en racimos de 3.
+  - 🍉 Sandía — 🪙900, grande y pesada (+25, cae rápido).
+  - 🍇 Uvas — 🪙1200, el combo sube cada 6 en vez de cada 10 (+10).
+  - 🍍 Piña dorada — especial rara en partida: +100 y +5 segundos.
+    La fruta dorada ⭐ da +50 y tiempo extra.
+- **Modos** (selector en el menú, récord por modo y por fruta):
+  - ⏱️ **Clásico**: 60 segundos, 3 vidas. Podrido/avispa quitan una vida;
+    dejar caer fruta rompe el combo.
+  - 🍃 **Zen**: sin vidas ni prisa (atardecer); fallar no castiga. Termina
+    desde Pausa → «Terminar y ver resumen».
+  - ⚡ **Contrarreloj**: empiezas con 20 s; atrapar suma +1 s, fallar
+    resta 1 s y podrido/avispa restan 3 s.
+- **Eventos** anunciados con banner: 🌧️ lluvia de fruta (ráfaga),
+  💨 viento que desvía la caída (con indicador de dirección) y
+  👑🐝 avispa reina (grande, hay que esquivarla: −2 vidas o −6 s).
+  En Zen solo hay versiones suaves (sin reina).
+- **Progresión**: nivel de granja con XP por partida y fruta atrapada
+  (recompensa en monedas al subir), 6 misiones diarias (por modo, fruta
+  dorada/piña y eventos), tienda de cajas (skins) con monedas.
+- Español por defecto; botón ES/EN en el menú. Sonido con mute y ajuste
+  de temblor de pantalla (screen-shake) activable/desactivable, guardado.
 
 ## Probarlo ya (web)
 
@@ -37,22 +57,33 @@ Para regenerarla tras cambios:
   --headless --path . --export-release "Web" build/web/index.html
 ```
 
-Smoke test automático (partida completa acelerada con piloto):
+Smoke test automático (6 partidas aceleradas con piloto: todas las frutas
+y los tres modos, con eventos forzados; no toca el guardado real):
 
 ```bash
 ~/workspace/tools/godot-4.8/Godot_v4.8-stable_linux.x86_64 \
   --headless --path . -- --smoke
-# debe imprimir SMOKE_OK con la puntuación
+# debe imprimir SMOKE_OK runs=6 con el detalle por partida
+```
+
+Capturas de tienda (menú/selector, gameplay y cada modo):
+
+```bash
+godot --path . -- --screenshot-menu=menu.png --screenshot=gameplay.png
+godot --path . -- --screenshot-zen=zen.png --screenshot-timeattack=ta.png
+python3 tools/make_graphics.py  # icono 512/1024 y gráfico destacado
 ```
 
 ## Estado de la monetización (honesto)
 
-**Todavía no hay ingresos posibles**: los anuncios son **simulados**.
 La capa `scripts/ads_manager.gd` reproduce el flujo real —intersticial entre
 partidas como máximo cada 3 partidas y cada 90 s, recompensado opcional para
-revivir o doblar monedas, botón «Quitar anuncios»— pero muestra una pantalla
-de «ANUNCIO SIMULADO». No hay SDK de AdMob ni Play Billing instalados, y no
-se cobra nada a nadie. Los TODO exactos están comentados en ese archivo.
+revivir (Clásico) o doblar monedas, botón «Quitar anuncios» placeholder—.
+En web/editor muestra «ANUNCIO SIMULADO»; en Android con el plugin de AdMob
+instalado usa anuncios reales vía `scripts/admob_bridge.gd` (IDs en
+`scripts/ads_config.gd`, de prueba por defecto; guía en
+`docs/admob-instalacion.md`). Sin plugin ni IDs reales no hay ingresos, y
+Play Billing sigue pendiente para «Quitar anuncios».
 
 ---
 
@@ -65,9 +96,9 @@ se cobra nada a nadie. Los TODO exactos están comentados en ese archivo.
   descargas**, no miles. Con anuncios, el ingreso típico es de céntimos a
   pocos euros al mes hasta que hay miles de jugadores activos.
 - El dinero, si llega, viene de: retención (que la gente vuelva cada día),
-  compartir en redes/comunidades locales (el tema melocotón/Bajo Aragón es
-  tu gancho), y publicar también en portales web (CrazyGames/Poki) donde
-  ellos ponen el tráfico.
+  búsquedas tipo «fruit catch game» en la tienda (ficha ES/EN orientada a
+  eso), compartir en redes/comunidades de juegos casuales, y publicar
+  también en portales web (CrazyGames/Poki) donde ellos ponen el tráfico.
 - Google exige a las cuentas personales nuevas una **prueba cerrada con
   12 testers durante 14 días** antes de publicar en producción. Cuenta con
   ese plazo: recluta familia/amigos con Android cuanto antes.
@@ -82,7 +113,7 @@ se cobra nada a nadie. Los TODO exactos están comentados en ese archivo.
    cobrar: Google paga por transferencia a partir de 100 USD acumulados
    (umbral habitual; revísalo en tu consola).
 3. El **nombre de desarrollador público lo eliges tú** (puede ser un alias,
-   p. ej. «BernatCloud»); no tiene que ser tu nombre real.
+   un alias de estudio); no tiene que ser tu nombre real.
 
 ## 2. Preparar el PC para exportar Android
 
@@ -126,7 +157,7 @@ En Godot: *Project → Export → Android → Export Project* → genera
 godot --headless --path . --export-release "Android" build/android/cosecha-rush.aab
 ```
 
-Sube primero a **prueba interna/cerrada**, instálalo en tu Pixel desde el
+Sube primero a **prueba interna/cerrada**, instálalo en tu móvil desde el
 enlace de tester y comprueba: arranque, arrastre, sonido, vibración,
 guardado al cerrar y reabrir.
 
@@ -151,60 +182,11 @@ guardado al cerrar y reabrir.
 
 ## 6. Ficha de la tienda (ya redactada)
 
-- **Título** (máx. 30): `Cosecha Rush: Melocotones`
-- **Icono**: `assets/store/icon-512.png` (512×512). Capturas:
-  `assets/store/screenshot-1-gameplay.png` y `screenshot-2-menu.png`
-  (720×1280; Play pide mínimo 2, ratio 16:9 o 9:16).
-- **Gráfico destacado** (1024×500): pendiente de crear (puedes componerlo
-  con el icono y el título sobre fondo de huerta).
-
-**Descripción corta ES** (máx. 80):
-> Atrapa melocotones, esquiva avispas y supera tu récord en 60 segundos 🍑
-
-**Descripción larga ES:**
-
-> 🍑 ¡La cosecha del Bajo Aragón está en tus manos!
->
-> Los melocotoneros están cargados y la fruta cae sin parar. Mueve tu caja,
-> atrapa melocotones, encadena combos y aguanta rondas de 60 segundos cada
-> vez más rápidas. ¿Serás capaz de batir tu récord?
->
-> ⭐ Melocotones dorados que dan puntos extra y tiempo
-> 🤢 ¡Cuidado con los podridos! Y con las avispas 🐝
-> 🔥 Multiplicador por rachas: x2, x3… ¡hasta x5!
-> 🧺 Desbloquea cajas nuevas con las monedas de cada cosecha
-> 🎯 Misiones diarias con recompensa
-> 🏆 Récord guardado en tu móvil, sin cuentas ni registros
->
-> Un arcade casual, rápido y para todas las edades, inspirado en la huerta
-> del Bajo Aragón. Partidas de un minuto: perfectas para un descanso.
->
-> Sin conexión necesaria. Contiene anuncios opcionales (revivir y doble
-> monedas) que puedes quitar con una compra única.
-
-**Short description EN** (max 80):
-> Catch peaches, dodge wasps and beat your record in 60 seconds 🍑
-
-**Full description EN:**
-
-> 🍑 The Bajo Aragón peach harvest is in your hands!
->
-> The trees are loaded and fruit is falling fast. Move your crate, catch
-> peaches, chain combos and survive 60-second rounds that keep getting
-> quicker. Can you beat your own record?
->
-> ⭐ Golden peaches for bonus points and extra time
-> 🤢 Watch out for rotten ones — and the wasps 🐝
-> 🔥 Streak multiplier: x2, x3… up to x5!
-> 🧺 Unlock new crates with the coins from every harvest
-> 🎯 Daily missions with rewards
-> 🏆 High score saved on your phone, no accounts needed
->
-> A fast, casual arcade for all ages, inspired by the orchards of Bajo
-> Aragón in Spain. One-minute games, perfect for a quick break.
->
-> Works offline. Contains optional ads (revive and double coins) that can
-> be removed with a one-time purchase.
+Textos ES/EN listos para copiar, con recuentos de caracteres dentro de
+los límites de Play y orientados a búsquedas «fruit catch game»:
+**`docs/play/ficha.md`**. Gráficos en `docs/play/graficos/` (icono
+512×512, gráfico destacado 1024×500 y capturas 1080×1920 de menú,
+gameplay y modos) y en `assets/store/`.
 
 ## 7. Seguridad de datos y privacidad
 
@@ -246,7 +228,7 @@ guardado al cerrar y reabrir.
 ## 8. AdMob (cuando quieras anuncios reales)
 
 1. Crea cuenta en https://admob.google.com (gratis), da de alta la app
-   Android con el package `es.bernatcloud.cosecharush` y enlázala con la
+   Android con el package id del preset y enlázala con la
    ficha de Play cuando exista.
 2. Crea bloques **Intersticial** y **Recompensado**; copia sus IDs.
 3. Instala un plugin de AdMob para Godot 4 (p. ej. Godot AdMob Plugin de
@@ -270,21 +252,24 @@ guardado al cerrar y reabrir.
 - Responde reseñas, corrige fallos (Play Console → Calidad → Android Vitals).
 - Cada actualización: sube `version/code` (2, 3…) y `version/name` en el
   preset, exporta AAB nuevo y súbelo a producción.
-- Ideas de crecimiento sin gastar: compartir en comunidades de Calanda/
-  Bajo Aragón, vídeo corto de gameplay, versión web en portales
-  (CrazyGames/Poki) con su SDK de anuncios, y eventos de temporada
-  (fiestas del Pilar, Rompida) dentro del juego.
+- Ideas de crecimiento sin gastar: vídeo corto de gameplay, versión web
+  en portales (CrazyGames/Poki) con su SDK de anuncios, eventos de
+  temporada genéricos (primavera, Halloween, invierno) y nuevas frutas.
 
 ## Estructura del proyecto
 
 ```
 project.godot          configuración (portrait 720x1280)
 main.tscn              escena principal
-scripts/main.gd        juego completo (estados, dibujo, interfaz)
-scripts/ads_manager.gd monetización simulada + TODOs de AdMob
+scripts/main.gd        juego completo (frutas, modos, eventos, dibujo, interfaz)
+scripts/ads_manager.gd monetización (simulada + puente AdMob)
+scripts/admob_bridge.gd puente con el plugin AdMob de Android
+scripts/ads_config.gd  IDs de anuncios (prueba por defecto)
 scripts/audio_manager.gd audio procedural
 icon.svg               icono vectorial
 assets/store/          icono PNG 512/1024 y capturas para la ficha
+docs/play/             ficha Play ES/EN, gráficos y documentos de publicación
+tools/make_graphics.py regenera icono y gráfico destacado (PIL)
 build/web/             exportación web lista para servir
 export_presets.cfg     presets Web y Android (AAB)
 ```

@@ -2,3 +2,14 @@ build/
 .godot/
 *.keystore
 *.jks
+
+# --- Android / Google Play: nunca subir claves ni secretos ---
+*.p12
+*.key
+keystores/
+.env
+.env.*
+!.env.example
+local.properties
+# Plantilla de build Android que Godot genera al exportar con Gradle
+/android/

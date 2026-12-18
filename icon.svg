@@ -8,15 +8,34 @@
     </radialGradient>
   </defs>
   <rect width="512" height="512" rx="96" fill="url(#sky)"/>
-  <circle cx="420" cy="92" r="48" fill="#ffe27a"/>
-  <ellipse cx="256" cy="486" rx="300" ry="90" fill="#7ec850"/>
-  <circle cx="256" cy="238" r="128" fill="url(#peach)"/>
-  <path d="M256 122 C 236 190, 236 292, 256 360" stroke="#d94f3d" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.55"/>
-  <path d="M262 116 C 300 62, 368 58, 398 84 C 372 132, 306 142, 262 116 Z" fill="#4da53a"/>
-  <path d="M256 122 C 254 96, 262 76, 280 62" stroke="#7a4a21" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <path d="M118 372 L394 372 L356 472 L156 472 Z" fill="#b5793b"/>
-  <path d="M118 372 L394 372 L384 404 L128 404 Z" fill="#8f5a28"/>
-  <path d="M170 404 L186 472 M256 404 L256 472 M342 404 L326 472" stroke="#8f5a28" stroke-width="10"/>
-  <circle cx="120" cy="300" r="34" fill="url(#peach)"/>
-  <circle cx="398" cy="286" r="28" fill="url(#peach)"/>
+  <circle cx="432" cy="84" r="44" fill="#ffe27a"/>
+  <ellipse cx="256" cy="492" rx="310" ry="92" fill="#7ec850"/>
+  <!-- sandia -->
+  <ellipse cx="392" cy="330" rx="86" ry="68" fill="#2fae57"/>
+  <path d="M352 272 q-18 58 0 116 M392 262 q-14 68 0 136 M432 272 q18 58 0 116" stroke="#1d7a3a" stroke-width="12" fill="none"/>
+  <!-- manzana -->
+  <circle cx="112" cy="238" r="58" fill="#e6392f"/>
+  <circle cx="92" cy="216" r="18" fill="#ff9a8a"/>
+  <path d="M112 184 q4-28 26-40" stroke="#7a4a21" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M122 158 q44-30 74-8 q-22 36-74 8Z" fill="#4da53a"/>
+  <!-- uvas -->
+  <g fill="#8b4fd8">
+    <circle cx="408" cy="150" r="30"/><circle cx="458" cy="150" r="30"/><circle cx="433" cy="192" r="30"/>
+    <circle cx="408" cy="228" r="28"/><circle cx="456" cy="228" r="28"/><circle cx="433" cy="266" r="26"/>
+  </g>
+  <g fill="#c9a7ff"><circle cx="398" cy="140" r="9"/><circle cx="423" cy="182" r="9"/><circle cx="423" cy="256" r="8"/></g>
+  <path d="M433 122 q6-26 28-36" stroke="#7a4a21" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <!-- cerezas -->
+  <path d="M84 356 Q130 296 176 300 M150 372 Q162 326 176 300" stroke="#3d8a2f" stroke-width="9" fill="none"/>
+  <circle cx="80" cy="382" r="36" fill="#d81b3f"/><circle cx="152" cy="396" r="32" fill="#c21434"/>
+  <circle cx="66" cy="368" r="11" fill="#ff8fa3"/><circle cx="140" cy="384" r="10" fill="#ff8fa3"/>
+  <!-- melocoton central -->
+  <circle cx="256" cy="246" r="112" fill="url(#peach)"/>
+  <path d="M256 142 C 238 204, 238 292, 256 350" stroke="#d94f3d" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.55"/>
+  <path d="M262 140 C 298 88, 362 84, 390 108 C 366 152, 304 162, 262 140 Z" fill="#4da53a"/>
+  <path d="M256 144 C 254 120, 262 102, 280 88" stroke="#7a4a21" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <!-- caja -->
+  <path d="M118 384 L394 384 L356 478 L156 478 Z" fill="#b5793b"/>
+  <path d="M118 384 L394 384 L384 414 L128 414 Z" fill="#8f5a28"/>
+  <path d="M176 414 L190 478 M256 414 L256 478 M336 414 L322 478" stroke="#8f5a28" stroke-width="10"/>
 </svg>
